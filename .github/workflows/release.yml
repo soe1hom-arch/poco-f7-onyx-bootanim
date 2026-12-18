@@ -26,6 +26,8 @@ jobs:
 
       - name: Build ONYX & Google bootanimation.zip (STORE -0)
         run: |
+          rm -rf build_onyx build_google bootanimation_onyx.zip bootanimation_google.zip
+
           python3 src/gen_onyx_frames.py
           cp src/desc_onyx.txt build_onyx/desc.txt
           (cd build_onyx && zip -0 -r ../bootanimation_onyx.zip desc.txt part0 part1)
@@ -34,11 +36,55 @@ jobs:
           cp src/desc_google.txt build_google/desc.txt
           (cd build_google && zip -0 -r ../bootanimation_google.zip desc.txt part0 part1)
 
+          ls -lh bootanimation_onyx.zip bootanimation_google.zip
+
       - name: Pack SukiSU module ZIP
         run: |
           rm -rf pkg
           mkdir -p pkg/themes/onyx pkg/themes/google
-          cp -r module/META-INF module/module.prop module/customize.sh module/webroot pkg/
+
+          MOD_PROP=""
+          if [ -f "module/module.prop" ]; then
+            MOD_PROP="module/module.prop"
+          elif [ -f "module.prop" ]; then
+            MOD_PROP="module.prop"
+          fi
+
+          CUST_SH=""
+          if [ -f "module/customize.sh" ]; then
+            CUST_SH="module/customize.sh"
+          elif [ -f "customize.sh" ]; then
+            CUST_SH="customize.sh"
+          fi
+
+          META_DIR=""
+          if [ -d "module/META-INF" ]; then
+            META_DIR="module/META-INF"
+          elif [ -d "META-INF" ]; then
+            META_DIR="META-INF"
+          fi
+
+          WEB_DIR=""
+          if [ -d "module/webroot" ]; then
+            WEB_DIR="module/webroot"
+          elif [ -d "webroot" ]; then
+            WEB_DIR="webroot"
+          fi
+
+          if [ -z "$MOD_PROP" ] || [ -z "$CUST_SH" ] || [ -z "$META_DIR" ]; then
+            echo "ERROR: Missing required module files (module.prop, customize.sh, or META-INF)."
+            echo "Root contents:"
+            ls -la
+            echo "module/ contents:"
+            ls -la module 2>/dev/null || true
+            exit 1
+          fi
+
+          cp "$MOD_PROP" pkg/module.prop
+          cp "$CUST_SH" pkg/customize.sh
+          cp -r "$META_DIR" pkg/
+          [ -n "$WEB_DIR" ] && cp -r "$WEB_DIR" pkg/
+
           cp bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
           cp bootanimation_google.zip pkg/themes/google/bootanimation.zip
 
@@ -46,7 +92,9 @@ jobs:
           ZIP_NAME="PocoF7_Bootanim_${TAG}.zip"
           (cd pkg && zip -r "../${ZIP_NAME}" .)
           sha256sum "${ZIP_NAME}" > "${ZIP_NAME}.sha256"
+
           echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+          ls -lh "${ZIP_NAME}" "${ZIP_NAME}.sha256"
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
