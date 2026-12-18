@@ -1,0 +1,5 @@
+replace this bootanimation.txt file with your bootanimation.zip file.
+
+Make sure you pack it in STORE mode (-0)
+
+system/product/ media/bootanimation.zip
