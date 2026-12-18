@@ -18,9 +18,7 @@ def render_part(out_dir: Path, frames: int, loop_mode: bool):
 
         for s in range(6, 0, -1):
             r = int(260 * (0.35 + 0.65 * progress) * (s / 6))
-            alpha = int(28 * (s / 6) * pulse)
             d.ellipse((CX - r, CY - r, CX + r, CY + r), fill=(126, 34, 206))
-            _ = alpha
 
         r_main = int(170 * (0.4 + 0.6 * progress))
         d.ellipse((CX - r_main, CY - r_main, CX + r_main, CY + r_main), outline=(168, 85, 247), width=14)
