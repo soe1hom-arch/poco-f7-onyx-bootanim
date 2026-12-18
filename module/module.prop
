@@ -4,4 +4,4 @@ version=v1.0
 versionCode=1
 author=soe1hom-arch
 description=Systemless AMOLED black & dark purple bootanimation for Poco F7 (onyx, 1280x2772) by soe1hom-arch.
-update=https://github.com/soe1hom-arch/
+updateJson=https://raw.githubusercontent.com/soe1hom-arch/poco-f7-onyx-bootanim/main/update.json
