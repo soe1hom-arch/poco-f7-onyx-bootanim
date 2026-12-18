@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Bootanimation Template — SukiSU WebUI</title>
+  <title>Poco F7 Bootanimation</title>
   <style>
     :root {
       --bg:#000; --card:#0c0716; --line:#3b0764;
@@ -15,7 +15,6 @@
     .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:grid; gap:10px; }
     h1 { margin:0; font-size:18px; }
     .meta { color:var(--mut); font-size:12px; }
-    .notice { background:#1e1035; border:1px dashed var(--p2); border-radius:10px; padding:10px 12px; font-size:12px; }
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; }
     .kv { background:#05030a; border:1px solid var(--line); border-radius:10px; padding:8px 10px; display:grid; gap:2px; }
     .kv span { color:var(--mut); font-size:11px; }
@@ -36,18 +35,14 @@
 <body>
   <div class="box">
     <div>
-      <h1>Bootanimation Template</h1>
-      <div class="meta">Poco F7 (onyx) · 1280×2772 · SukiSU WebUI</div>
-    </div>
-
-    <div class="notice">
-      <strong>Template Notice:</strong> Preview di WebUI hanyalah simulasi templat, bukan pemutar frame ZIP asli. Gunakan <strong>Apply ONYX</strong> / <strong>Apply Google</strong> lalu <strong>Reboot</strong> untuk menguji hasil akhir.
+      <h1>Poco F7 Bootanimation</h1>
+      <div class="meta">onyx · 1280×2772 · SukiSU WebUI</div>
     </div>
 
     <div class="grid">
       <div class="kv"><span>Developer</span><strong>soe1hom-arch</strong></div>
       <div class="kv"><span>Version</span><strong id="ver">v1.0 (code 1)</strong></div>
-      <div class="kv"><span>Module ID</span><code>poco_f7_darkpurple_boot</code></div>
+      <div class="kv"><span>Active Variant</span><strong id="active-variant">checking...</strong></div>
       <div class="kv"><span>ZIP Mode</span><span>STORE (-0)</span></div>
       <div class="kv" style="grid-column:1 / -1;">
         <span>Repository</span>
@@ -74,13 +69,14 @@
 
   <div class="box">
     <div class="meta">Console / Output</div>
-    <pre id="out">Ready. Template module by soe1hom-arch.</pre>
+    <pre id="out">Ready.</pre>
   </div>
 
 <script>
 const MOD_DIR = '/data/adb/modules/poco_f7_darkpurple_boot';
 const out = document.getElementById('out');
 const verEl = document.getElementById('ver');
+const activeEl = document.getElementById('active-variant');
 const log = (m) => { out.textContent = m; };
 let theme = 'onyx';
 
@@ -100,12 +96,34 @@ function execRoot(cmd) {
   });
 }
 
+async function syncState() {
+  try {
+    const prop = await execRoot(`cat ${MOD_DIR}/module.prop 2>&1`);
+    const v = (prop.match(/^version=(.+)$/m) || [])[1] || 'v1.0';
+    const c = (prop.match(/^versionCode=(.+)$/m) || [])[1] || '1';
+    verEl.textContent = `${v} (code ${c})`;
+  } catch (_) {}
+
+  try {
+    const dst = `${MOD_DIR}/system/product/media/bootanimation.zip`;
+    const hDst = (await execRoot(`sha256sum "${dst}" 2>/dev/null | awk '{print $1}'`)).trim();
+    const hOnyx = (await execRoot(`sha256sum "${MOD_DIR}/themes/onyx/bootanimation.zip" 2>/dev/null | awk '{print $1}'`)).trim();
+    const hGoog = (await execRoot(`sha256sum "${MOD_DIR}/themes/google/bootanimation.zip" 2>/dev/null | awk '{print $1}'`)).trim();
+    if (hDst && hDst === hOnyx) activeEl.textContent = 'ONYX';
+    else if (hDst && hDst === hGoog) activeEl.textContent = 'Google';
+    else activeEl.textContent = 'Custom';
+  } catch (_) {
+    activeEl.textContent = 'Unknown';
+  }
+}
+
 async function applyTheme(name) {
   const src = `${MOD_DIR}/themes/${name}/bootanimation.zip`;
   const dst = `${MOD_DIR}/system/product/media/bootanimation.zip`;
   try {
-    const res = await execRoot(`[ -f "${src}" ] && mkdir -p "$(dirname "${dst}")" && cp -f "${src}" "${dst}" && chmod 0644 "${dst}" && echo "Applied ${name}. Reboot to test."`);
+    const res = await execRoot(`[ -f "${src}" ] && mkdir -p "$(dirname "${dst}")" && cp -f "${src}" "${dst}" && chmod 0644 "${dst}" && echo "Applied ${name}. Reboot to apply."`);
     log(res);
+    await syncState();
   } catch (e) { log(e.message); }
 }
 
@@ -120,14 +138,7 @@ document.getElementById('btn-status').onclick = async () => {
   } catch (e) { log(e.message); }
 };
 
-(async () => {
-  try {
-    const prop = await execRoot(`cat ${MOD_DIR}/module.prop 2>&1`);
-    const v = (prop.match(/^version=(.+)$/m) || [])[1] || 'v1.0';
-    const c = (prop.match(/^versionCode=(.+)$/m) || [])[1] || '1';
-    verEl.textContent = `${v} (code ${c})`;
-  } catch (_) {}
-})();
+syncState();
 
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 let f = 0, last = 0;
@@ -147,8 +158,6 @@ function draw(now) {
       ctx.fillStyle = col;
       ctx.fill();
     });
-    ctx.fillStyle = '#f3e8ff'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('GOOGLE · TEMPLATE', cx, cy + 76);
   } else {
     ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI * 2);
     ctx.lineWidth = 4; ctx.strokeStyle = '#a855f7'; ctx.stroke();
@@ -156,8 +165,6 @@ function draw(now) {
     ctx.lineWidth = 3; ctx.strokeStyle = '#c084fc'; ctx.stroke();
     ctx.fillStyle = '#f3e8ff'; ctx.font = '700 16px system-ui,sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('ONYX', cx, cy + 5);
-    ctx.fillStyle = '#c084fc'; ctx.font = '600 9px system-ui,sans-serif';
-    ctx.fillText('TEMPLATE', cx, cy + 20);
   }
   requestAnimationFrame(draw);
 }
