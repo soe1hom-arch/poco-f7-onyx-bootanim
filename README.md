@@ -23,3 +23,13 @@ cd module && zip -r9 ../PocoF7_DarkPurple_Boot.zip .
 ## Installation
 Download PocoF7_DarkPurple_Boot.zip from Releases.
 Flash it in SukiSU Manager, then reboot.
+
+
+
+## Template & Reference Notice
+
+This repository is provided as a **template and structural reference** for anyone who wants to build a systemless `bootanimation` module for **SukiSU / KernelSU / Magisk**. You can follow the folder layout here and replace the assets, resolution, and module metadata for your own device.
+
+- **WebUI Preview (`module/webroot/index.html`):** Only a `<canvas>`-based template simulation, not a player for the actual `bootanimation.zip` frames.
+- **`bootanimation.zip` Format:** Must be packed in **`STORE` (`-0`)** mode so the system can read it reliably.
+- **When Forking or Adapting:** Change `id`, `name`, `author`, and `updateJson` in `module/module.prop`, adjust `src/desc.txt` and the `part0`/`part1` frames to match your target display (default reference: **Poco F7 / `onyx`**, `1280×2772`), and upload tested builds to **Releases**.
