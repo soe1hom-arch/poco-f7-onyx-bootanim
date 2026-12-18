@@ -43,33 +43,21 @@ jobs:
           rm -rf pkg
           mkdir -p pkg/themes/onyx pkg/themes/google
 
-          BASE_DIR=""
-          for d in "module" "modul"; do
-            if [ -e "$d/module.prop" ] && [ -e "$d/customize.sh" ] && [ -e "$d/META-INF" ]; then
-              BASE_DIR="$d"
-              break
-            fi
-          done
+          BASE_DIR="module"
+          echo "=== Debug module tree ==="
+          find "$BASE_DIR" -maxdepth 4 -ls || true
 
-          if [ -z "$BASE_DIR" ]; then
-            echo "FAIL: module.prop, customize.sh, or META-INF not found in module/ or modul/"
-            ls -la
-            ls -la module 2>/dev/null || true
-            ls -la modul 2>/dev/null || true
-            exit 1
-          fi
+          test -f "$BASE_DIR/module.prop"     || { echo "MISSING: $BASE_DIR/module.prop"; exit 1; }
+          test -f "$BASE_DIR/customize.sh"    || { echo "MISSING: $BASE_DIR/customize.sh"; exit 1; }
+          test -d "$BASE_DIR/META-INF"        || { echo "MISSING: $BASE_DIR/META-INF"; exit 1; }
 
-          echo "Using $BASE_DIR..."
-          ls -la "$BASE_DIR"
-          ls -la "$BASE_DIR/META-INF" || true
+          cp -f "$BASE_DIR/module.prop" pkg/module.prop
+          cp -f "$BASE_DIR/customize.sh" pkg/customize.sh
+          cp -rf "$BASE_DIR/META-INF" pkg/
+          [ -d "$BASE_DIR/webroot" ] && cp -rf "$BASE_DIR/webroot" pkg/
 
-          cp -L "$BASE_DIR/module.prop" pkg/module.prop
-          cp -L "$BASE_DIR/customize.sh" pkg/customize.sh
-          cp -rL "$BASE_DIR/META-INF" pkg/
-          [ -e "$BASE_DIR/webroot" ] && cp -rL "$BASE_DIR/webroot" pkg/
-
-          cp bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
-          cp bootanimation_google.zip pkg/themes/google/bootanimation.zip
+          cp -f bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
+          cp -f bootanimation_google.zip pkg/themes/google/bootanimation.zip
 
           TAG="${GITHUB_REF_NAME}"
           ZIP_NAME="PocoF7_Bootanim_${TAG}.zip"
