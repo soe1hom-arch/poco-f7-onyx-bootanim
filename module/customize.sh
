@@ -1,9 +1,8 @@
 #!/system/bin/sh
 SKIPUNZIP=1
 
-ui_print "- Module: Poco F7 Bootanimation (Template)"
+ui_print "- Poco F7 Bootanimation (onyx, 1280x2772)"
 ui_print "- Author: soe1hom-arch"
-ui_print "- Target: onyx (1280x2772)"
 
 unzip -o "$ZIPFILE" 'module.prop' 'customize.sh' 'webroot/*' 'themes/*' -d "$MODPATH" >/dev/null 2>&1
 
@@ -11,9 +10,9 @@ DEST_DIR="$MODPATH/system/product/media"
 THEMES_DIR="$MODPATH/themes"
 mkdir -p "$DEST_DIR"
 
-ui_print "- Select bootanimation variant:"
+ui_print "- Select variant:"
 ui_print "  [Vol +] ONYX Dark Purple (default)"
-ui_print "  [Vol -] Google Pixel Style"
+ui_print "  [Vol -] Google"
 
 SELECTED="onyx"
 COUNT=0
@@ -34,12 +33,11 @@ done
 
 SRC_ZIP="$THEMES_DIR/$SELECTED/bootanimation.zip"
 if [ ! -f "$SRC_ZIP" ]; then
-  ui_print "! Variant '$SELECTED' missing, falling back to onyx"
   SELECTED="onyx"
   SRC_ZIP="$THEMES_DIR/onyx/bootanimation.zip"
 fi
 
-ui_print "- Selected: $SELECTED"
+ui_print "- Installing: $SELECTED"
 cp -f "$SRC_ZIP" "$DEST_DIR/bootanimation.zip"
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
@@ -51,4 +49,4 @@ if [ -d "$THEMES_DIR" ]; then
   set_perm_recursive "$THEMES_DIR" 0 0 0755 0644
 fi
 
-ui_print "- Done. Reboot to test."
+ui_print "- Done. Reboot to apply."
