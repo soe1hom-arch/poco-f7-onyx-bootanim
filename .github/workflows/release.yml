@@ -1,70 +1,21 @@
-name: Release Bootanimation
-
-on:
-  push:
-    tags:
-      - "v*"
-
-permissions:
-  contents: write
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Pillow & zip
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y zip
-          python3 -m pip install --upgrade pip pillow
-
-      - name: Build ONYX & Google bootanimation.zip (STORE -0)
-        run: |
-          rm -rf build_onyx build_google bootanimation_onyx.zip bootanimation_google.zip
-
-          python3 src/gen_onyx_frames.py
-          cp src/desc_onyx.txt build_onyx/desc.txt
-          (cd build_onyx && zip -0 -r ../bootanimation_onyx.zip desc.txt part0 part1)
-
-          python3 src/gen_google_frames.py
-          cp src/desc_google.txt build_google/desc.txt
-          (cd build_google && zip -0 -r ../bootanimation_google.zip desc.txt part0 part1)
-
-          ls -lh bootanimation_onyx.zip bootanimation_google.zip
-
       - name: Pack SukiSU module ZIP
         run: |
           rm -rf pkg
           mkdir -p pkg/themes/onyx pkg/themes/google
 
-          BASE_DIR=""
-          for d in "module" "modul" "."; do
-            if [ -f "$d/module.prop" ] && [ -f "$d/customize.sh" ] && [ -d "$d/META-INF" ]; then
-              BASE_DIR="$d"
-              break
-            fi
-          done
+          BASE_DIR="module"
+          echo "Checking $BASE_DIR..."
+          ls -la "$BASE_DIR"
+          ls -la "$BASE_DIR/META-INF" || true
 
-          if [ -z "$BASE_DIR" ]; then
-            echo "ERROR: Missing required module files (module.prop, customize.sh, or META-INF)."
-            echo "module/ contents:"
-            ls -la module 2>/dev/null || true
-            echo "modul/ contents:"
-            ls -la modul 2>/dev/null || true
-            exit 1
-          fi
+          test -e "$BASE_DIR/module.prop" || { echo "FAIL: module.prop"; exit 1; }
+          test -e "$BASE_DIR/customize.sh" || { echo "FAIL: customize.sh"; exit 1; }
+          test -e "$BASE_DIR/META-INF" || { echo "FAIL: META-INF"; exit 1; }
 
-          echo "Using module source: $BASE_DIR"
-          cp "$BASE_DIR/module.prop" pkg/module.prop
-          cp "$BASE_DIR/customize.sh" pkg/customize.sh
-          cp -r "$BASE_DIR/META-INF" pkg/
-          [ -d "$BASE_DIR/webroot" ] && cp -r "$BASE_DIR/webroot" pkg/
+          cp -L "$BASE_DIR/module.prop" pkg/module.prop
+          cp -L "$BASE_DIR/customize.sh" pkg/customize.sh
+          cp -rL "$BASE_DIR/META-INF" pkg/
+          [ -e "$BASE_DIR/webroot" ] && cp -rL "$BASE_DIR/webroot" pkg/
 
           cp bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
           cp bootanimation_google.zip pkg/themes/google/bootanimation.zip
@@ -76,10 +27,3 @@ jobs:
 
           echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
           ls -lh "${ZIP_NAME}" "${ZIP_NAME}.sha256"
-
-      - name: Publish Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            ${{ env.ZIP_NAME }}
-            ${{ env.ZIP_NAME }}.sha256
