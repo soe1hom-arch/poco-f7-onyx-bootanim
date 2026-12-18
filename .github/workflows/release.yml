@@ -1,43 +1,3 @@
-name: Release Bootanimation
-
-on:
-  push:
-    tags:
-      - "v*"
-
-permissions:
-  contents: write
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Pillow & zip
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y zip
-          python3 -m pip install --upgrade pip pillow
-
-      - name: Build ONYX & Google bootanimation.zip (STORE -0)
-        run: |
-          rm -rf build_onyx build_google bootanimation_onyx.zip bootanimation_google.zip
-
-          python3 src/gen_onyx_frames.py
-          cp src/desc_onyx.txt build_onyx/desc.txt
-          (cd build_onyx && zip -0 -r ../bootanimation_onyx.zip desc.txt part0 part1)
-
-          python3 src/gen_google_frames.py
-          cp src/desc_google.txt build_google/desc.txt
-          (cd build_google && zip -0 -r ../bootanimation_google.zip desc.txt part0 part1)
-
-          ls -lh bootanimation_onyx.zip bootanimation_google.zip
-
       - name: Pack SukiSU module ZIP
         run: |
           rm -rf pkg
@@ -45,16 +5,15 @@ jobs:
 
           BASE_DIR="module"
           echo "=== Debug module tree ==="
-          find "$BASE_DIR" -maxdepth 4 -ls || true
-
-          test -f "$BASE_DIR/module.prop"     || { echo "MISSING: $BASE_DIR/module.prop"; exit 1; }
-          test -f "$BASE_DIR/customize.sh"    || { echo "MISSING: $BASE_DIR/customize.sh"; exit 1; }
-          test -d "$BASE_DIR/META-INF"        || { echo "MISSING: $BASE_DIR/META-INF"; exit 1; }
+          find "$BASE_DIR" -maxdepth 6 -ls || true
 
           cp -f "$BASE_DIR/module.prop" pkg/module.prop
           cp -f "$BASE_DIR/customize.sh" pkg/customize.sh
           cp -rf "$BASE_DIR/META-INF" pkg/
           [ -d "$BASE_DIR/webroot" ] && cp -rf "$BASE_DIR/webroot" pkg/
+
+          echo "=== Verify META-INF files ==="
+          ls -la pkg/META-INF/com/google/android/ || true
 
           cp -f bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
           cp -f bootanimation_google.zip pkg/themes/google/bootanimation.zip
@@ -66,10 +25,3 @@ jobs:
 
           echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
           ls -lh "${ZIP_NAME}" "${ZIP_NAME}.sha256"
-
-      - name: Publish Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            ${{ env.ZIP_NAME }}
-            ${{ env.ZIP_NAME }}.sha256
