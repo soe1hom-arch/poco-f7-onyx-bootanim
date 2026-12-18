@@ -1,7 +1,7 @@
 id=poco_f7_darkpurple_boot
-name=Poco F7 AMOLED Dark Purple Bootanimation
+name=Poco F7 Bootanimation (ONYX / Google Template)
 version=v1.0
 versionCode=1
 author=soe1hom-arch
-description=Systemless AMOLED black & dark purple bootanimation for Poco F7 (onyx, 1280x2772) by soe1hom-arch.
+description=Systemless template module for Poco F7 (onyx, 1280x2772) with ONYX & Google bootanimation variants and SukiSU WebUI.
 updateJson=https://raw.githubusercontent.com/soe1hom-arch/poco-f7-onyx-bootanim/main/update.json
