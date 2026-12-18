@@ -1,4 +1,3 @@
-
 name: Release Bootanimation
 
 on:
@@ -24,7 +23,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          set -e
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y zip unzip
           python3 -m pip install --upgrade pip pillow
@@ -33,7 +32,7 @@ jobs:
       # BUILD BOOTANIMATION
       # ==========================================
 
-      - name: Build ONYX & Google bootanimation.zip
+      - name: Build ONYX & Google bootanimation
         run: |
           set -euo pipefail
 
@@ -46,12 +45,15 @@ jobs:
 
           test -d build_onyx
           test -f src/desc_onyx.txt
+          test -d build_onyx/part0
+          test -d build_onyx/part1
 
           cp src/desc_onyx.txt build_onyx/desc.txt
 
           (
             cd build_onyx
-            zip -0 -r ../bootanimation_onyx.zip desc.txt part0 part1
+            zip -0 -r ../bootanimation_onyx.zip \
+              desc.txt part0 part1
           )
 
           echo "=== Building Google ==="
@@ -60,15 +62,18 @@ jobs:
 
           test -d build_google
           test -f src/desc_google.txt
+          test -d build_google/part0
+          test -d build_google/part1
 
           cp src/desc_google.txt build_google/desc.txt
 
           (
             cd build_google
-            zip -0 -r ../bootanimation_google.zip desc.txt part0 part1
+            zip -0 -r ../bootanimation_google.zip \
+              desc.txt part0 part1
           )
 
-          echo "=== Validate bootanimation ZIP ==="
+          echo "=== Validating animation ZIP files ==="
 
           unzip -t bootanimation_onyx.zip
           unzip -t bootanimation_google.zip
@@ -76,94 +81,71 @@ jobs:
           ls -lh bootanimation_onyx.zip bootanimation_google.zip
 
       # ==========================================
-      # PACK SUKISU MODULE
+      # PACK SUKISU MANAGER MODULE
       # ==========================================
 
-      - name: Pack SukiSU module ZIP
+      - name: Pack SukiSU module
         run: |
           set -euo pipefail
 
           rm -rf pkg
-          mkdir -p pkg/themes/onyx pkg/themes/google
+          mkdir -p \
+            pkg/themes/onyx \
+            pkg/themes/google \
+            pkg/system/product/media
 
-          echo "=== Detect module directory ==="
+          echo "=== Validate module source ==="
 
-          BASE_DIR=""
+          test -s module/module.prop
+          test -s module/customize.sh
+          test -s module/webroot/index.html
 
-          for dir in module modul; do
-            if [ -f "$dir/module.prop" ]; then
-              BASE_DIR="$dir"
-              break
-            fi
-          done
+          echo "=== Copy module metadata and installer ==="
 
-          if [ -z "$BASE_DIR" ]; then
-            echo "::error::Module directory or module.prop not found!"
-
-            echo "=== Repository structure ==="
-            find . -maxdepth 4 -print | sort
-
-            exit 1
-          fi
-
-          echo "Module directory: $BASE_DIR"
-
-          echo "=== Module source tree ==="
-          find "$BASE_DIR" -maxdepth 6 -ls
-
-          # Validate required files
-
-          REQUIRED_FILES=(
-            "module.prop"
-            "customize.sh"
-            "META-INF/com/google/android/update-binary"
-            "META-INF/com/google/android/updater-script"
-          )
-
-          for file in "${REQUIRED_FILES[@]}"; do
-            if [ ! -f "$BASE_DIR/$file" ]; then
-              echo "::error::Required module file missing: $BASE_DIR/$file"
-              exit 1
-            fi
-          done
-
-          # Copy module files
-
-          cp -f "$BASE_DIR/module.prop" pkg/module.prop
-          cp -f "$BASE_DIR/customize.sh" pkg/customize.sh
-          cp -rf "$BASE_DIR/META-INF" pkg/
-
-          if [ -d "$BASE_DIR/webroot" ]; then
-            cp -rf "$BASE_DIR/webroot" pkg/
-          fi
-
-          # Preserve executable permissions
+          cp module/module.prop pkg/module.prop
+          cp module/customize.sh pkg/customize.sh
+          cp -r module/webroot pkg/webroot
 
           chmod 0755 pkg/customize.sh
-          chmod 0755 pkg/META-INF/com/google/android/update-binary
 
-          # Copy bootanimation themes
+          echo "=== Copy theme archives ==="
 
-          cp -f bootanimation_onyx.zip \
+          cp bootanimation_onyx.zip \
             pkg/themes/onyx/bootanimation.zip
 
-          cp -f bootanimation_google.zip \
+          cp bootanimation_google.zip \
             pkg/themes/google/bootanimation.zip
 
-          # Validate packaged structure
+          echo "=== Set ONYX as installation default ==="
 
-          echo "=== Final package structure ==="
-          find pkg -maxdepth 8 -type f -ls
+          cp bootanimation_onyx.zip \
+            pkg/system/product/media/bootanimation.zip
+
+          # Ensure the installed animation is readable
+          chmod 0644 pkg/system/product/media/bootanimation.zip
+          chmod 0644 pkg/themes/onyx/bootanimation.zip
+          chmod 0644 pkg/themes/google/bootanimation.zip
+
+          echo "=== Validate packaged files ==="
 
           test -s pkg/module.prop
           test -s pkg/customize.sh
-          test -s pkg/META-INF/com/google/android/update-binary
-          test -s pkg/META-INF/com/google/android/updater-script
+          test -s pkg/webroot/index.html
 
           test -s pkg/themes/onyx/bootanimation.zip
           test -s pkg/themes/google/bootanimation.zip
+          test -s pkg/system/product/media/bootanimation.zip
 
-          # Build final ZIP
+          unzip -t pkg/themes/onyx/bootanimation.zip
+          unzip -t pkg/themes/google/bootanimation.zip
+
+          echo "=== Final package structure ==="
+
+          find pkg -type f -print | sort
+
+          # ======================================
+          # CREATE MODULE ZIP
+          # ======================================
 
           TAG="${GITHUB_REF_NAME}"
           ZIP_NAME="PocoF7_Bootanim_${TAG}.zip"
@@ -175,29 +157,32 @@ jobs:
             zip -r -9 "../${ZIP_NAME}" .
           )
 
-          # Verify final ZIP
-
           echo "=== Validate final module ZIP ==="
 
           unzip -t "$ZIP_NAME"
 
-          echo "=== Verify ZIP contents ==="
+          echo "=== Inspect final ZIP contents ==="
+
           unzip -l "$ZIP_NAME"
 
-          # Generate SHA256
+          # ======================================
+          # GENERATE CHECKSUM
+          # ======================================
 
           sha256sum "$ZIP_NAME" > "$ZIP_NAME.sha256"
 
           echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
 
           echo "=== Build artifacts ==="
+
           ls -lh "$ZIP_NAME" "$ZIP_NAME.sha256"
 
           echo "=== SHA256 ==="
+
           cat "$ZIP_NAME.sha256"
 
       # ==========================================
-      # PUBLISH GITHUB RELEASE
+      # PUBLISH RELEASE
       # ==========================================
 
       - name: Publish Release
