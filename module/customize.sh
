@@ -1,0 +1,9 @@
+#!/system/bin/sh
+ui_print "- Installing AMOLED Dark Purple Bootanimation (Poco F7 / onyx)..."
+
+TARGET_DIR="$MODPATH/system/product/media"
+if [ -d "$TARGET_DIR" ]; then
+  set_perm_recursive "$TARGET_DIR" 0 0 0755 0644
+fi
+
+ui_print "- Done. Reboot to test."
