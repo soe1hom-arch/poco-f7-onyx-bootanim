@@ -1,0 +1,5 @@
+*.zip
+src/part0/
+src/part1/
+__pycache__/
+*.pyc
