@@ -1,5 +1,9 @@
 *.zip
+*.sha256
 src/part0/
 src/part1/
+build_onyx/
+build_google/
+pkg/
 __pycache__/
 *.pyc
