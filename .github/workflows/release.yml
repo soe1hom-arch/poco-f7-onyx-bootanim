@@ -1,0 +1,56 @@
+name: Build & Release Bootanimation Template
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow & zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip
+          python3 -m pip install --upgrade pip pillow
+
+      - name: Generate ONYX & Google bootanimation.zip (STORE -0)
+        run: |
+          python3 src/gen_onyx_frames.py
+          cp src/desc_onyx.txt build_onyx/desc.txt
+          (cd build_onyx && zip -0 -r ../bootanimation_onyx.zip desc.txt part0 part1)
+
+          python3 src/gen_google_frames.py
+          cp src/desc_google.txt build_google/desc.txt
+          (cd build_google && zip -0 -r ../bootanimation_google.zip desc.txt part0 part1)
+
+      - name: Assemble SukiSU module ZIP
+        run: |
+          rm -rf pkg
+          mkdir -p pkg/themes/onyx pkg/themes/google
+          cp -r module/META-INF module/module.prop module/customize.sh module/webroot pkg/
+          cp bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
+          cp bootanimation_google.zip pkg/themes/google/bootanimation.zip
+
+          TAG="${GITHUB_REF_NAME}"
+          ZIP_NAME="PocoF7_Bootanim_Template_${TAG}.zip"
+          (cd pkg && zip -r "../${ZIP_NAME}" .)
+          sha256sum "${ZIP_NAME}" > "${ZIP_NAME}.sha256"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ZIP_NAME }}
+            ${{ env.ZIP_NAME }}.sha256
