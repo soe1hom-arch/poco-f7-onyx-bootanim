@@ -1,174 +1,875 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Poco F7 Bootanimation</title>
-  <style>
-    :root {
-      --bg:#000; --card:#0c0716; --line:#3b0764;
-      --p1:#4c1d95; --p2:#7e22ce; --p3:#a855f7;
-      --txt:#f3e8ff; --mut:#c084fc;
-    }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,sans-serif; padding:16px; display:grid; gap:14px; }
-    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:grid; gap:10px; }
-    h1 { margin:0; font-size:18px; }
-    .meta { color:var(--mut); font-size:12px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; }
-    .kv { background:#05030a; border:1px solid var(--line); border-radius:10px; padding:8px 10px; display:grid; gap:2px; }
-    .kv span { color:var(--mut); font-size:11px; }
-    .kv a { color:#e9d5ff; text-decoration:none; word-break:break-all; }
-    .preview-wrap { display:grid; place-items:center; }
-    canvas { width:min(230px,100%); aspect-ratio:1280/2772; border-radius:20px; border:1px solid var(--line); background:#000; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; }
-    button, a.btn {
-      flex:1; min-width:120px; cursor:pointer;
-      border:1px solid var(--p3); background:linear-gradient(135deg,var(--p1),var(--p2));
-      color:#fff; padding:10px 12px; border-radius:10px; font-weight:600;
-      text-align:center; text-decoration:none; font-size:13px;
-    }
-    button.sec { background:#160c29; border-color:var(--line); color:var(--txt); }
-    pre { margin:0; background:#05030a; border:1px solid var(--line); border-radius:10px; padding:10px; font:12px/1.4 ui-monospace,monospace; white-space:pre-wrap; word-break:break-word; color:#e9d5ff; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08060d">
+<title>POCO F7 Bootanimation</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #08060d;
+  --panel: #120d1b;
+  --panel2: #1a1126;
+  --line: #38234c;
+  --purple: #a855f7;
+  --purple2: #7e22ce;
+  --text: #f5efff;
+  --muted: #a99bb8;
+  --green: #4ade80;
+  --red: #fb7185;
+  --gold: #fbbf24;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 22px 16px 32px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -15%, #35134d 0, transparent 48%),
+    var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.container {
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+}
+
+.header {
+  padding: 25px 20px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #21102f, #100b18 70%);
+  box-shadow: 0 12px 35px #00000035;
+}
+
+.logo {
+  width: 66px;
+  height: 66px;
+  margin: auto auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #a855f7, #581c87);
+  box-shadow: 0 8px 32px #9333ea44;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: .4px;
+}
+
+.subtitle {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+}
+
+.card {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--panel2), var(--panel));
+}
+
+.card-title {
+  margin: 0 0 13px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #ffffff0d;
+  font-size: 13px;
+}
+
+.status-row:last-child {
+  border-bottom: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.status {
+  color: var(--purple);
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.status.ok {
+  color: var(--green);
+}
+
+.status.error {
+  color: var(--red);
+}
+
+.status.warning {
+  color: var(--gold);
+}
+
+.theme {
+  margin-top: 13px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #0c0812;
+  transition: border-color .2s, background .2s;
+}
+
+.theme.selected {
+  border-color: var(--purple);
+  background: #1b1028;
+}
+
+.theme-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.theme-name {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.theme-desc {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tag {
+  padding: 5px 9px;
+  border: 1px solid #7134a0;
+  border-radius: 20px;
+  color: #d8b4fe;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.tag.active {
+  border-color: #166534;
+  color: #86efac;
+  background: #14532d22;
+}
+
+button {
+  width: 100%;
+  margin-top: 13px;
+  padding: 12px 14px;
+  border: 1px solid #7134a0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7e22ce, #581c87);
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: opacity .2s, transform .2s;
+}
+
+button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+button.secondary {
+  background: #21152d;
+  border-color: var(--line);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.notice {
+  margin-top: 13px;
+  padding: 12px;
+  border: 1px solid #68451d;
+  border-radius: 12px;
+  background: #24180c;
+  color: #fcd9a0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notice.info {
+  border-color: #49316a;
+  background: #180f24;
+  color: #d8b4fe;
+}
+
+#log {
+  min-height: 54px;
+  max-height: 190px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #08060d;
+  color: #c4b5d4;
+  font: 11px/1.65 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin-top: 20px;
+  text-align: center;
+  color: #766782;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border: 2px solid #ffffff44;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
 </head>
+
 <body>
-  <div class="box">
-    <div>
-      <h1>Poco F7 Bootanimation</h1>
-      <div class="meta">onyx · 1280×2772 · SukiSU WebUI</div>
+<div class="container">
+
+  <header class="header">
+    <div class="logo">O</div>
+    <h1>POCO F7 BOOTANIMATION</h1>
+    <div class="subtitle">ONYX DARK PURPLE · GOOGLE EDITION</div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Module Status</h2>
+
+    <div class="status-row">
+      <span class="muted">Root bridge</span>
+      <span id="bridgeStatus" class="status">Checking...</span>
     </div>
 
-    <div class="grid">
-      <div class="kv"><span>Developer</span><strong>soe1hom-arch</strong></div>
-      <div class="kv"><span>Version</span><strong id="ver">v1.0 (code 1)</strong></div>
-      <div class="kv"><span>Active Variant</span><strong id="active-variant">checking...</strong></div>
-      <div class="kv"><span>ZIP Mode</span><span>STORE (-0)</span></div>
-      <div class="kv" style="grid-column:1 / -1;">
-        <span>Repository</span>
-        <a href="https://github.com/soe1hom-arch/poco-f7-onyx-bootanim" target="_blank" rel="noreferrer">
-          https://github.com/soe1hom-arch/poco-f7-onyx-bootanim
-        </a>
+    <div class="status-row">
+      <span class="muted">Module</span>
+      <span id="moduleStatus" class="status">Checking...</span>
+    </div>
+
+    <div class="status-row">
+      <span class="muted">Stored theme</span>
+      <span id="activeTheme" class="status">Unknown</span>
+    </div>
+
+    <button class="secondary" id="refreshButton"
+      onclick="syncState()">
+      Refresh Status
+    </button>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Choose Bootanimation</h2>
+
+    <div class="theme" id="onyxCard">
+      <div class="theme-top">
+        <span class="theme-name">ONYX Dark Purple</span>
+        <span class="tag" id="onyxTag">DEFAULT</span>
       </div>
+
+      <div class="theme-desc">
+        AMOLED black background with dark purple ONYX identity.
+      </div>
+
+      <button id="onyxButton"
+        onclick="applyTheme('onyx')">
+        Apply ONYX
+      </button>
     </div>
 
-    <div class="preview-wrap"><canvas id="cv" width="320" height="693"></canvas></div>
+    <div class="theme" id="googleCard">
+      <div class="theme-top">
+        <span class="theme-name">Google Edition</span>
+        <span class="tag" id="googleTag">ALTERNATIVE</span>
+      </div>
 
-    <div class="row">
-      <button class="sec" id="btn-prev-onyx">Preview ONYX</button>
-      <button class="sec" id="btn-prev-google">Preview Google</button>
+      <div class="theme-desc">
+        Google-inspired bootanimation design.
+      </div>
+
+      <button id="googleButton" class="secondary"
+        onclick="applyTheme('google')">
+        Apply Google
+      </button>
     </div>
 
-    <div class="row">
-      <button id="btn-apply-onyx">Apply ONYX</button>
-      <button id="btn-apply-google">Apply Google</button>
-      <button class="sec" id="btn-status">Check Status</button>
-      <a class="btn" href="https://github.com/soe1hom-arch/poco-f7-onyx-bootanim/releases" target="_blank" rel="noreferrer">Releases</a>
+    <div class="notice">
+      <strong>Reboot required</strong><br>
+      Changing the theme updates the module's bootanimation
+      file. Restart your device to apply the selected animation.
     </div>
+
+    <div class="notice info">
+      Theme selection is stored inside the module.
+      You do not need to reinstall the module to switch themes.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Operation Log</h2>
+    <div id="log">WebUI initialized.</div>
+    <button class="secondary" onclick="clearLog()">
+      Clear Log
+    </button>
+  </section>
+
+  <div class="footer">
+    POCO F7 · ONYX · 1280 × 2772<br>
+    Systemless Bootanimation Module
   </div>
 
-  <div class="box">
-    <div class="meta">Console / Output</div>
-    <pre id="out">Ready.</pre>
-  </div>
+</div>
 
 <script>
-const MOD_DIR = '/data/adb/modules/poco_f7_darkpurple_boot';
-const out = document.getElementById('out');
-const verEl = document.getElementById('ver');
-const activeEl = document.getElementById('active-variant');
-const log = (m) => { out.textContent = m; };
-let theme = 'onyx';
+"use strict";
 
-function execRoot(cmd) {
+/* =========================================
+   MODULE CONFIGURATION
+========================================= */
+
+const MODULE_ID = "poco_f7_darkpurple_boot";
+
+const MOD_DIR = "/data/adb/modules/" + MODULE_ID;
+
+const TARGET =
+  MOD_DIR + "/system/product/media/bootanimation.zip";
+
+const THEMES = {
+  onyx: MOD_DIR + "/themes/onyx/bootanimation.zip",
+  google: MOD_DIR + "/themes/google/bootanimation.zip"
+};
+
+let busy = false;
+let lastTheme = "unknown";
+
+/* =========================================
+   LOGGING
+========================================= */
+
+function log(message) {
+  const element = document.getElementById("log");
+  const time = new Date().toLocaleTimeString();
+
+  element.textContent =
+    "[" + time + "] " + message + "\n" +
+    element.textContent;
+}
+
+function clearLog() {
+  document.getElementById("log").textContent =
+    "Log cleared.";
+}
+
+/* =========================================
+   ROOT BRIDGE
+========================================= */
+
+function getBridge() {
+  if (
+    window.ksu &&
+    typeof window.ksu.exec === "function"
+  ) {
+    return window.ksu;
+  }
+
+  if (
+    window.kernelsu &&
+    typeof window.kernelsu.exec === "function"
+  ) {
+    return window.kernelsu;
+  }
+
+  return null;
+}
+
+function execRoot(command) {
   return new Promise((resolve, reject) => {
-    const bridge = window.ksu || window.kernelsu;
-    if (bridge && typeof bridge.exec === 'function') {
-      const cb = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-      window[cb] = (code, stdout, stderr) => {
-        delete window[cb];
-        code === 0 ? resolve(stdout || 'OK') : reject(new Error(stderr || stdout || 'Exit ' + code));
-      };
-      bridge.exec(cmd, '{}', cb);
-    } else {
-      reject(new Error('SukiSU WebUI bridge not detected.'));
+    const bridge = getBridge();
+
+    if (!bridge) {
+      reject(
+        new Error("SukiSU WebUI root bridge unavailable.")
+      );
+      return;
+    }
+
+    const callbackName =
+      "bootanim_cb_" +
+      Date.now() + "_" +
+      Math.random().toString(36).slice(2);
+
+    let completed = false;
+
+    const timer = setTimeout(() => {
+      if (completed) return;
+
+      completed = true;
+      delete window[callbackName];
+
+      reject(new Error("Root command timed out."));
+    }, 20000);
+
+    window[callbackName] = (
+      code,
+      stdout,
+      stderr
+    ) => {
+      if (completed) return;
+
+      completed = true;
+      clearTimeout(timer);
+      delete window[callbackName];
+
+      if (Number(code) === 0) {
+        resolve(stdout || "OK");
+      } else {
+        reject(
+          new Error(
+            stderr || stdout || "Root command failed."
+          )
+        );
+      }
+    };
+
+    try {
+      bridge.exec(command, "{}", callbackName);
+    } catch (error) {
+      clearTimeout(timer);
+      completed = true;
+      delete window[callbackName];
+      reject(error);
     }
   });
 }
 
+/* =========================================
+   UI HELPERS
+========================================= */
+
+function setStatus(id, value, type) {
+  const element = document.getElementById(id);
+
+  element.textContent = value;
+  element.className =
+    "status" + (type ? " " + type : "");
+}
+
+function setBusy(value) {
+  busy = value;
+
+  document.getElementById("onyxButton").disabled = value;
+  document.getElementById("googleButton").disabled = value;
+  document.getElementById("refreshButton").disabled = value;
+}
+
+function setThemeDisplay(theme) {
+  const onyxCard = document.getElementById("onyxCard");
+  const googleCard = document.getElementById("googleCard");
+
+  const onyxTag = document.getElementById("onyxTag");
+  const googleTag = document.getElementById("googleTag");
+
+  onyxCard.classList.toggle(
+    "selected",
+    theme === "onyx"
+  );
+
+  googleCard.classList.toggle(
+    "selected",
+    theme === "google"
+  );
+
+  onyxTag.textContent =
+    theme === "onyx" ? "ACTIVE" : "DEFAULT";
+
+  googleTag.textContent =
+    theme === "google" ? "ACTIVE" : "ALTERNATIVE";
+
+  onyxTag.classList.toggle(
+    "active",
+    theme === "onyx"
+  );
+
+  googleTag.classList.toggle(
+    "active",
+    theme === "google"
+  );
+}
+
+/* =========================================
+   STATUS CHECK
+========================================= */
+
 async function syncState() {
-  try {
-    const prop = await execRoot(`cat ${MOD_DIR}/module.prop 2>&1`);
-    const v = (prop.match(/^version=(.+)$/m) || [])[1] || 'v1.0';
-    const c = (prop.match(/^versionCode=(.+)$/m) || [])[1] || '1';
-    verEl.textContent = `${v} (code ${c})`;
-  } catch (_) {}
+  if (busy) return;
+
+  if (!getBridge()) {
+    setStatus(
+      "bridgeStatus",
+      "Unavailable",
+      "error"
+    );
+
+    setStatus(
+      "moduleStatus",
+      "Unknown",
+      "error"
+    );
+
+    setStatus(
+      "activeTheme",
+      "Unknown",
+      "error"
+    );
+
+    setThemeDisplay("unknown");
+
+    log("SukiSU WebUI bridge was not detected.");
+    return;
+  }
+
+  setStatus(
+    "bridgeStatus",
+    "Connected",
+    "ok"
+  );
 
   try {
-    const dst = `${MOD_DIR}/system/product/media/bootanimation.zip`;
-    const hDst = (await execRoot(`sha256sum "${dst}" 2>/dev/null | awk '{print $1}'`)).trim();
-    const hOnyx = (await execRoot(`sha256sum "${MOD_DIR}/themes/onyx/bootanimation.zip" 2>/dev/null | awk '{print $1}'`)).trim();
-    const hGoog = (await execRoot(`sha256sum "${MOD_DIR}/themes/google/bootanimation.zip" 2>/dev/null | awk '{print $1}'`)).trim();
-    if (hDst && hDst === hOnyx) activeEl.textContent = 'ONYX';
-    else if (hDst && hDst === hGoog) activeEl.textContent = 'Google';
-    else activeEl.textContent = 'Custom';
-  } catch (_) {
-    activeEl.textContent = 'Unknown';
+    const command = [
+      'if [ ! -d "' + MOD_DIR + '" ]; then',
+      'echo MODULE_MISSING',
+      'exit 0',
+      'fi',
+
+      'if [ -f "' + MOD_DIR + '/disable" ]; then',
+      'echo MODULE_DISABLED',
+      'exit 0',
+      'fi',
+
+      'if [ ! -s "' + TARGET + '" ]; then',
+      'echo TARGET_MISSING',
+      'exit 0',
+      'fi',
+
+      'if [ ! -s "' + THEMES.onyx + '" ] || [ ! -s "' +
+        THEMES.google + '" ]; then',
+      'echo THEME_MISSING',
+      'exit 0',
+      'fi',
+
+      'echo MODULE_OK',
+
+      'echo "ONYX=$(sha256sum "' +
+        THEMES.onyx + '" | cut -d " " -f 1)"',
+
+      'echo "GOOGLE=$(sha256sum "' +
+        THEMES.google + '" | cut -d " " -f 1)"',
+
+      'echo "CURRENT=$(sha256sum "' +
+        TARGET + '" | cut -d " " -f 1)"'
+    ].join("; ");
+
+    const output = await execRoot(command);
+
+    if (output.includes("MODULE_MISSING")) {
+      setStatus(
+        "moduleStatus",
+        "Not installed",
+        "error"
+      );
+
+      setStatus(
+        "activeTheme",
+        "Unknown",
+        "error"
+      );
+
+      setThemeDisplay("unknown");
+      return;
+    }
+
+    if (output.includes("MODULE_DISABLED")) {
+      setStatus(
+        "moduleStatus",
+        "Disabled",
+        "error"
+      );
+
+      setStatus(
+        "activeTheme",
+        "Unknown",
+        "error"
+      );
+
+      setThemeDisplay("unknown");
+      return;
+    }
+
+    if (output.includes("TARGET_MISSING")) {
+      setStatus(
+        "moduleStatus",
+        "Target missing",
+        "error"
+      );
+
+      setStatus(
+        "activeTheme",
+        "Unknown",
+        "error"
+      );
+
+      setThemeDisplay("unknown");
+      return;
+    }
+
+    if (output.includes("THEME_MISSING")) {
+      setStatus(
+        "moduleStatus",
+        "Incomplete",
+        "error"
+      );
+
+      setStatus(
+        "activeTheme",
+        "Theme files missing",
+        "error"
+      );
+
+      setThemeDisplay("unknown");
+      return;
+    }
+
+    const getValue = (key) => {
+      const line = output.split(/\r?\n/).find(
+        item => item.startsWith(key + "=")
+      );
+
+      return line
+        ? line.slice(key.length + 1).trim()
+        : "";
+    };
+
+    const onyx = getValue("ONYX");
+    const google = getValue("GOOGLE");
+    const current = getValue("CURRENT");
+
+    if (!onyx || !google || !current) {
+      throw new Error(
+        "Unable to read theme checksum."
+      );
+    }
+
+    setStatus(
+      "moduleStatus",
+      "Installed",
+      "ok"
+    );
+
+    if (current === onyx) {
+      lastTheme = "onyx";
+
+      setStatus(
+        "activeTheme",
+        "ONYX Dark Purple",
+        "ok"
+      );
+
+      setThemeDisplay("onyx");
+
+    } else if (current === google) {
+      lastTheme = "google";
+
+      setStatus(
+        "activeTheme",
+        "Google Edition",
+        "ok"
+      );
+
+      setThemeDisplay("google");
+
+    } else {
+      lastTheme = "unknown";
+
+      setStatus(
+        "activeTheme",
+        "Custom / Unknown",
+        "warning"
+      );
+
+      setThemeDisplay("unknown");
+    }
+
+    log("Module status refreshed.");
+
+  } catch (error) {
+    setStatus(
+      "moduleStatus",
+      "Check failed",
+      "error"
+    );
+
+    setStatus(
+      "activeTheme",
+      "Unknown",
+      "error"
+    );
+
+    setThemeDisplay("unknown");
+
+    log("Status error: " + error.message);
   }
 }
+
+/* =========================================
+   APPLY THEME
+========================================= */
 
 async function applyTheme(name) {
-  const src = `${MOD_DIR}/themes/${name}/bootanimation.zip`;
-  const dst = `${MOD_DIR}/system/product/media/bootanimation.zip`;
-  try {
-    const res = await execRoot(`[ -f "${src}" ] && mkdir -p "$(dirname "${dst}")" && cp -f "${src}" "${dst}" && chmod 0644 "${dst}" && echo "Applied ${name}. Reboot to apply."`);
-    log(res);
-    await syncState();
-  } catch (e) { log(e.message); }
-}
+  if (busy) return;
 
-document.getElementById('btn-prev-onyx').onclick = () => { theme = 'onyx'; log('Preview: ONYX'); };
-document.getElementById('btn-prev-google').onclick = () => { theme = 'google'; log('Preview: Google'); };
-document.getElementById('btn-apply-onyx').onclick = () => applyTheme('onyx');
-document.getElementById('btn-apply-google').onclick = () => applyTheme('google');
-document.getElementById('btn-status').onclick = async () => {
-  try {
-    const res = await execRoot(`ls -la ${MOD_DIR}/system/product/media/bootanimation.zip ${MOD_DIR}/themes/*/bootanimation.zip 2>&1`);
-    log(res);
-  } catch (e) { log(e.message); }
-};
-
-syncState();
-
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let f = 0, last = 0;
-function draw(now) {
-  if (now - last > 1000 / 30) { f = (f + 1) % 90; last = now; }
-  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
-  const phase = (f / 90) * Math.PI * 2;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, W, H);
-
-  if (theme === 'google') {
-    const cols = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
-    cols.forEach((col, i) => {
-      const a = phase + i * (Math.PI / 2);
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(a) * 44, cy + Math.sin(a) * 44, 10, 0, Math.PI * 2);
-      ctx.fillStyle = col;
-      ctx.fill();
-    });
-  } else {
-    ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI * 2);
-    ctx.lineWidth = 4; ctx.strokeStyle = '#a855f7'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, 58, phase, phase + 2.0);
-    ctx.lineWidth = 3; ctx.strokeStyle = '#c084fc'; ctx.stroke();
-    ctx.fillStyle = '#f3e8ff'; ctx.font = '700 16px system-ui,sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('ONYX', cx, cy + 5);
+  if (
+    !Object.prototype.hasOwnProperty.call(
+      THEMES,
+      name
+    )
+  ) {
+    log("Invalid theme selection.");
+    return;
   }
-  requestAnimationFrame(draw);
+
+  if (!getBridge()) {
+    log("Cannot apply theme: root bridge unavailable.");
+    return;
+  }
+
+  if (lastTheme === name) {
+    log("This theme is already stored in the module.");
+    return;
+  }
+
+  setBusy(true);
+
+  try {
+    log("Validating " + name.toUpperCase() + " theme...");
+
+    const source = THEMES[name];
+
+    const command = [
+      'set -e',
+
+      'test -d "' + MOD_DIR + '"',
+
+      'test ! -f "' + MOD_DIR + '/disable"',
+
+      'test -s "' + source + '"',
+
+      'mkdir -p "' + MOD_DIR +
+        '/system/product/media"',
+
+      'unzip -t "' + source + '" >/dev/null',
+
+      'cp "' + source + '" "' + TARGET + '.tmp"',
+
+      'chmod 0644 "' + TARGET + '.tmp"',
+
+      'unzip -t "' + TARGET + '.tmp" >/dev/null',
+
+      'mv -f "' + TARGET + '.tmp" "' + TARGET + '"',
+
+      'sync',
+
+      'echo THEME_APPLIED'
+    ].join("; ");
+
+    const result = await execRoot(command);
+
+    if (!result.includes("THEME_APPLIED")) {
+      throw new Error(
+        "Theme replacement was not confirmed."
+      );
+    }
+
+    lastTheme = name;
+
+    log(
+      name.toUpperCase() +
+      " theme applied successfully."
+    );
+
+    log(
+      "Reboot required to apply the new bootanimation."
+    );
+
+    await syncState();
+
+  } catch (error) {
+    log("Apply failed: " + error.message);
+
+    try {
+      await execRoot(
+        'rm -f "' + TARGET + '.tmp"'
+      );
+    } catch (_) {
+      // Cleanup is best effort.
+    }
+
+  } finally {
+    setBusy(false);
+
+    // Refresh status after operation completes.
+    await syncState();
+  }
 }
-requestAnimationFrame(draw);
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+window.addEventListener("load", () => {
+  log("POCO F7 Bootanimation WebUI loaded.");
+  syncState();
+});
 </script>
+
 </body>
 </html>
