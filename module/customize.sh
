@@ -1,52 +1,93 @@
 #!/system/bin/sh
+
 SKIPUNZIP=1
 
-ui_print "- Poco F7 Bootanimation (onyx, 1280x2772)"
-ui_print "- Author: soe1hom-arch"
+ui_print " "
+ui_print "======================================"
+ui_print " Poco F7 Bootanimation"
+ui_print " ONYX Dark Purple / Google"
+ui_print "======================================"
+ui_print " "
+ui_print "- Device target: POCO F7 (onyx)"
+ui_print "- Default theme: ONYX Dark Purple"
+ui_print "- Theme switching: SukiSU WebUI"
+ui_print " "
 
-unzip -o "$ZIPFILE" 'module.prop' 'customize.sh' 'webroot/*' 'themes/*' -d "$MODPATH" >/dev/null 2>&1
+# Validate installer environment
+if [ -z "$ZIPFILE" ] || [ ! -f "$ZIPFILE" ]; then
+    abort "! Installer ZIP is missing."
+fi
 
+if [ -z "$MODPATH" ]; then
+    abort "! Module installation path is unavailable."
+fi
+
+# Validate module archive
+if ! unzip -t "$ZIPFILE" >/dev/null 2>&1; then
+    abort "! Module ZIP is damaged or invalid."
+fi
+
+# Extract module contents
+ui_print "- Extracting module files..."
+
+unzip -o "$ZIPFILE" -d "$MODPATH" \
+    >/dev/null 2>&1 || abort "! Failed to extract module files."
+
+# Validate required files
+if [ ! -s "$MODPATH/module.prop" ]; then
+    abort "! module.prop is missing."
+fi
+
+if [ ! -s "$MODPATH/themes/onyx/bootanimation.zip" ]; then
+    abort "! ONYX bootanimation is missing."
+fi
+
+if [ ! -s "$MODPATH/themes/google/bootanimation.zip" ]; then
+    abort "! Google bootanimation is missing."
+fi
+
+# Validate ONYX animation archive
+if ! unzip -t "$MODPATH/themes/onyx/bootanimation.zip" >/dev/null 2>&1; then
+    abort "! ONYX bootanimation ZIP is invalid."
+fi
+
+# Validate Google animation archive
+if ! unzip -t "$MODPATH/themes/google/bootanimation.zip" >/dev/null 2>&1; then
+    abort "! Google bootanimation ZIP is invalid."
+fi
+
+# Install default ONYX theme
 DEST_DIR="$MODPATH/system/product/media"
-THEMES_DIR="$MODPATH/themes"
-mkdir -p "$DEST_DIR"
+SOURCE_ZIP="$MODPATH/themes/onyx/bootanimation.zip"
+TEMP_ZIP="$DEST_DIR/bootanimation.zip.tmp"
 
-ui_print "- Select variant:"
-ui_print "  [Vol +] ONYX Dark Purple (default)"
-ui_print "  [Vol -] Google"
+ui_print "- Installing ONYX Dark Purple..."
 
-SELECTED="onyx"
-COUNT=0
-while [ $COUNT -lt 60 ]; do
-  EV=$(timeout 0.1 getevent -qlc 1 2>/dev/null)
-  case "$EV" in
-    *KEY_VOLUMEUP*DOWN*)
-      SELECTED="onyx"
-      break
-      ;;
-    *KEY_VOLUMEDOWN*DOWN*)
-      SELECTED="google"
-      break
-      ;;
-  esac
-  COUNT=$((COUNT + 1))
-done
+mkdir -p "$DEST_DIR" || abort "! Cannot create bootanimation directory."
 
-SRC_ZIP="$THEMES_DIR/$SELECTED/bootanimation.zip"
-if [ ! -f "$SRC_ZIP" ]; then
-  SELECTED="onyx"
-  SRC_ZIP="$THEMES_DIR/onyx/bootanimation.zip"
+cp -f "$SOURCE_ZIP" "$TEMP_ZIP" \
+    || abort "! Failed to copy ONYX bootanimation."
+
+mv -f "$TEMP_ZIP" "$DEST_DIR/bootanimation.zip" \
+    || abort "! Failed to install ONYX bootanimation."
+
+# Set permissions
+if command -v set_perm_recursive >/dev/null 2>&1; then
+    set_perm_recursive "$MODPATH" 0 0 0755 0644
+else
+    chmod -R 0755 "$MODPATH"
+    chmod 0644 "$MODPATH/module.prop"
+    chmod 0644 "$DEST_DIR/bootanimation.zip"
+    chmod 0644 "$MODPATH/themes/onyx/bootanimation.zip"
+    chmod 0644 "$MODPATH/themes/google/bootanimation.zip"
 fi
 
-ui_print "- Installing: $SELECTED"
-cp -f "$SRC_ZIP" "$DEST_DIR/bootanimation.zip"
+chmod 0644 "$DEST_DIR/bootanimation.zip"
 
-set_perm_recursive "$MODPATH" 0 0 0755 0644
-set_perm_recursive "$DEST_DIR" 0 0 0755 0644
-if [ -d "$MODPATH/webroot" ]; then
-  set_perm_recursive "$MODPATH/webroot" 0 0 0755 0644
-fi
-if [ -d "$THEMES_DIR" ]; then
-  set_perm_recursive "$THEMES_DIR" 0 0 0755 0644
-fi
-
-ui_print "- Done. Reboot to apply."
+ui_print " "
+ui_print "Installation completed."
+ui_print "Default theme: ONYX Dark Purple"
+ui_print " "
+ui_print "Open the module WebUI to switch themes."
+ui_print "Reboot after changing the theme."
+ui_print " "
