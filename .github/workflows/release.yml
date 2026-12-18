@@ -43,55 +43,28 @@ jobs:
           rm -rf pkg
           mkdir -p pkg/themes/onyx pkg/themes/google
 
-          MOD_PROP=""
-          if [ -f "modul/module.prop" ]; then
-            MOD_PROP="modul/module.prop"
-          elif [ -f "module/module.prop" ]; then
-            MOD_PROP="module/module.prop"
-          elif [ -f "module.prop" ]; then
-            MOD_PROP="module.prop"
-          fi
+          BASE_DIR=""
+          for d in "module" "modul" "."; do
+            if [ -f "$d/module.prop" ] && [ -f "$d/customize.sh" ] && [ -d "$d/META-INF" ]; then
+              BASE_DIR="$d"
+              break
+            fi
+          done
 
-          CUST_SH=""
-          if [ -f "modul/customize.sh" ]; then
-            CUST_SH="modul/customize.sh"
-          elif [ -f "module/customize.sh" ]; then
-            CUST_SH="module/customize.sh"
-          elif [ -f "customize.sh" ]; then
-            CUST_SH="customize.sh"
-          fi
-
-          META_DIR=""
-          if [ -d "modul/META-INF" ]; then
-            META_DIR="modul/META-INF"
-          elif [ -d "module/META-INF" ]; then
-            META_DIR="module/META-INF"
-          elif [ -d "META-INF" ]; then
-            META_DIR="META-INF"
-          fi
-
-          WEB_DIR=""
-          if [ -d "modul/webroot" ]; then
-            WEB_DIR="modul/webroot"
-          elif [ -d "module/webroot" ]; then
-            WEB_DIR="module/webroot"
-          elif [ -d "webroot" ]; then
-            WEB_DIR="webroot"
-          fi
-
-          if [ -z "$MOD_PROP" ] || [ -z "$CUST_SH" ] || [ -z "$META_DIR" ]; then
+          if [ -z "$BASE_DIR" ]; then
             echo "ERROR: Missing required module files (module.prop, customize.sh, or META-INF)."
-            echo "Root contents:"
-            ls -la
+            echo "module/ contents:"
+            ls -la module 2>/dev/null || true
             echo "modul/ contents:"
             ls -la modul 2>/dev/null || true
             exit 1
           fi
 
-          cp "$MOD_PROP" pkg/module.prop
-          cp "$CUST_SH" pkg/customize.sh
-          cp -r "$META_DIR" pkg/
-          [ -n "$WEB_DIR" ] && cp -r "$WEB_DIR" pkg/
+          echo "Using module source: $BASE_DIR"
+          cp "$BASE_DIR/module.prop" pkg/module.prop
+          cp "$BASE_DIR/customize.sh" pkg/customize.sh
+          cp -r "$BASE_DIR/META-INF" pkg/
+          [ -d "$BASE_DIR/webroot" ] && cp -r "$BASE_DIR/webroot" pkg/
 
           cp bootanimation_onyx.zip pkg/themes/onyx/bootanimation.zip
           cp bootanimation_google.zip pkg/themes/google/bootanimation.zip
