@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ONYX Bootanimation — SukiSU WebUI</title>
+  <style>
+    :root { --bg:#000; --card:#0c0716; --line:#3b0764; --p1:#4c1d95; --p2:#7e22ce; --p3:#a855f7; --txt:#f3e8ff; --mut:#c084fc; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,sans-serif; padding:16px; display:grid; gap:14px; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:grid; gap:10px; }
+    h1 { margin:0; font-size:18px; }
+    .meta { color:var(--mut); font-size:12px; }
+    .preview-wrap { display:grid; place-items:center; }
+    canvas { width:min(240px,100%); aspect-ratio:1280/2772; border-radius:20px; border:1px solid var(--line); background:#000; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    button { flex:1; min-width:120px; cursor:pointer; border:1px solid var(--p3); background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff; padding:10px 12px; border-radius:10px; font-weight:600; }
+    button.sec { background:#160c29; border-color:var(--line); color:var(--txt); }
+    pre { margin:0; background:#05030a; border:1px solid var(--line); border-radius:10px; padding:10px; font:12px/1.4 ui-monospace,monospace; white-space:pre-wrap; word-break:break-word; color:#e9d5ff; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div>
+      <h1>ONYX Bootanimation</h1>
+      <div class="meta">Poco F7 (onyx) · 1280×2772 · Author: soe1hom-arch</div>
+    </div>
+    <div class="preview-wrap"><canvas id="cv" width="320" height="693"></canvas></div>
+    <div class="row">
+      <button id="btn-test">Preview Bootanim (Root)</button>
+      <button class="sec" id="btn-status">Check Status</button>
+    </div>
+  </div>
+  <div class="box">
+    <div class="meta">Console / Output</div>
+    <pre id="out">Ready.</pre>
+  </div>
+<script>
+const out = document.getElementById('out');
+const log = (m) => { out.textContent = m; };
+
+function execRoot(cmd) {
+  return new Promise((resolve, reject) => {
+    const bridge = window.ksu || window.kernelsu;
+    if (bridge && typeof bridge.exec === 'function') {
+      const cb = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      window[cb] = (code, stdout, stderr) => {
+        delete window[cb];
+        code === 0 ? resolve(stdout || 'OK') : reject(new Error(stderr || stdout || 'Exit ' + code));
+      };
+      bridge.exec(cmd, '{}', cb);
+    } else {
+      reject(new Error('SukiSU WebUI bridge not detected (open inside SukiSU Manager).'));
+    }
+  });
+}
+
+document.getElementById('btn-status').onclick = async () => {
+  try {
+    const res = await execRoot('ls -la /data/adb/modules/poco_f7_darkpurple_boot/system/product/media/bootanimation.zip /product/media/bootanimation.zip 2>&1');
+    log(res);
+  } catch (e) { log(e.message); }
+};
+
+document.getElementById('btn-test').onclick = async () => {
+  try {
+    log('Triggering bootanimation preview...');
+    const res = await execRoot('setprop service.bootanim.exit 0; start bootanim; sleep 4; setprop ctl.stop bootanim; setprop service.bootanim.exit 1; echo Done');
+    log(res);
+  } catch (e) { log(e.message); }
+};
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let f = 0, last = 0;
+function draw(now) {
+  if (now - last > 1000 / 30) { f = (f + 1) % 90; last = now; }
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+  const p0 = f < 30;
+  const prog = p0 ? (f + 1) / 30 : 1;
+  const phase = p0 ? prog * Math.PI : ((f - 30) / 60) * Math.PI * 2;
+  const pulse = 0.6 + 0.4 * Math.sin(phase);
+
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  for (let s = 6; s >= 1; s--) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, (68 * (0.35 + 0.65 * prog)) * (s / 6), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(126,34,206,${0.08 * (s / 6) * pulse})`;
+    ctx.fill();
+  }
+  const r = 46 * (0.4 + 0.6 * prog);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.lineWidth = 4; ctx.strokeStyle = '#a855f7'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r + 12, phase, phase + 2.0);
+  ctx.lineWidth = 3; ctx.strokeStyle = '#c084fc'; ctx.stroke();
+
+  ctx.fillStyle = '#f3e8ff'; ctx.font = '700 18px system-ui,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ONYX', cx, cy + 4);
+  ctx.fillStyle = '#c084fc'; ctx.font = '600 9px system-ui,sans-serif';
+  ctx.fillText('POCO F7', cx, cy + 18);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
